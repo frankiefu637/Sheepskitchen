@@ -3575,7 +3575,52 @@
       renderDishDetail(false);
       document.getElementById('dishDetailPane').classList.add('open-mobile');
       document.getElementById('detailBlurBackdrop')?.classList.add('open-mobile');
+      requestDishPageWakeLock(); // 進入菜式頁面時防止手機自動鎖定
     }
+
+    // ================= Screen Wake Lock API（喺菜式頁面時防止手機自動鎖定） =================
+    let dishWakeLockSentinel = null;
+
+    function isDishPageCurrentlyOpen() {
+      const detailPane = document.getElementById('dishDetailPane');
+      return Boolean(detailPane && detailPane.classList.contains('open-mobile'));
+    }
+
+    async function requestDishPageWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      if (!isDishPageCurrentlyOpen()) return;
+      try {
+        if (dishWakeLockSentinel && !dishWakeLockSentinel.released) return;
+        dishWakeLockSentinel = await navigator.wakeLock.request('screen');
+        dishWakeLockSentinel.addEventListener('release', () => {
+          dishWakeLockSentinel = null;
+        });
+      } catch (err) {
+        // 某些瀏覽器喺低電量模式或背景狀態可能會拒絕，靜默處理即可
+      }
+    }
+
+    async function releaseDishPageWakeLock() {
+      if (!dishWakeLockSentinel) return;
+      try {
+        await dishWakeLockSentinel.release();
+      } catch (err) {}
+      dishWakeLockSentinel = null;
+    }
+
+    // 當用家喺煮飯中途短暫切換去其他 App 再返嚟網頁，若仍然喺菜式頁面則自動重新鎖定常亮
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isDishPageCurrentlyOpen()) {
+        requestDishPageWakeLock();
+      }
+    });
+
+    // 當喺菜式頁面內隨意輕觸時，若 Wake Lock 曾因系統原因中斷亦自動補領
+    document.addEventListener('touchstart', () => {
+      if (isDishPageCurrentlyOpen() && (!dishWakeLockSentinel || dishWakeLockSentinel.released)) {
+        requestDishPageWakeLock();
+      }
+    }, { passive: true });
 
     // 檢查菜式詳情頁入面嘅煮食步驟輸入框係咪改咗但仲未撳 SAVE
     function isQuickNotesDirty() {
@@ -3654,6 +3699,7 @@
       });
       document.getElementById('dishDetailPane').classList.remove('open-mobile');
       document.getElementById('detailBlurBackdrop')?.classList.remove('open-mobile');
+      releaseDishPageWakeLock(); // 離開菜式頁面返回主頁時釋放防鎖屏
     }
 
     // 將中文數字（如：五、五十、十五、兩、廿五、12）或阿拉伯數字轉為整數
@@ -5983,6 +6029,7 @@
       renderAll();
       document.getElementById('dishDetailPane').classList.add('open-mobile');
       document.getElementById('detailBlurBackdrop')?.classList.add('open-mobile');
+      requestDishPageWakeLock(); // 進入菜式頁面時防止手機自動鎖定
     }
 
     /* ==========================================
