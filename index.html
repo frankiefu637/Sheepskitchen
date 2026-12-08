@@ -3125,7 +3125,7 @@
             id="manualShopNameInput"
             class="text-field"
             style="flex: 1.4; padding: 8px 10px; font-size: 0.84rem;"
-            placeholder="輸入要買嘅材料（如：雞蛋）"
+            placeholder="材料"
             onkeydown="if(event.key==='Enter') addManualShoppingItem()"
           />
           <input
@@ -3133,14 +3133,14 @@
             id="manualShopAmountInput"
             class="text-field"
             style="flex: 0.9; padding: 8px 10px; font-size: 0.84rem;"
-            placeholder="份量（選填）"
+            placeholder="份量"
             onkeydown="if(event.key==='Enter') addManualShoppingItem()"
           />
           <button
             type="button"
             class="submit-full-btn"
             style="width: 38px; height: 38px; padding: 0; border-radius: 12px; font-size: 1.25rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;"
-            title="加入買餸list"
+            title="加入買餸List"
             onclick="addManualShoppingItem()"
           >＋</button>
         </div>
@@ -3149,7 +3149,7 @@
           <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 800;" id="shoppingListSubTitle">
             按材料名首字自動排序（同名材料自動合併份量）：
           </span>
-          <button type="button" class="reset-filter-link" onclick="clearShoppingList()">清空買餸list</button>
+          <button type="button" class="reset-filter-link" onclick="clearShoppingList()">清空買餸List</button>
         </div>
         <div class="shopping-list-container" id="shoppingListContainer"></div>
       </div>
@@ -6799,7 +6799,7 @@
         emptyRecv.style.cssText = "text-align:center; padding: 18px 12px; color: var(--text-muted); font-weight: 700; background: var(--bg-cream); border-radius: 14px; border: 1.5px dashed var(--border-soft);";
         emptyRecv.innerHTML = `
           <div style="font-size: 1.8rem; margin-bottom: 4px;">🔔✨</div>
-          <div style="font-size: 0.82rem;">暫時仲未收到 ${partnerName} 嘅點餐通知喎！</div>
+          <div style="font-size: 0.82rem;">暫時仲未收到 ${partnerName} 嘅點餐喎！</div>
         `;
         listEl.appendChild(emptyRecv);
       } else {
@@ -6858,7 +6858,7 @@
               >取消點餐</button>
             </div>
             <div class="order-msg-meta">
-              <span>🕒 ${timeStr} 發出・${ord.read ? '佢睇到喇！✌🏻😆' : '佢未睇到住💤'}</span>
+              <span>🕒 ${timeStr}・${ord.read ? '佢睇到喇！✌🏻😆' : '佢未睇到住💤'}</span>
               <span style="color: var(--primary-orange-dark); font-weight: 800;">睇食譜 ➔</span>
             </div>
           `;
