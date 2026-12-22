@@ -9939,7 +9939,7 @@
     }
 
     // ================= 📲 Bark 免 Server 雙人鎖屏推播引擎（Key 存於 Firebase） =================
-    window.sendBarkPushToRole = function(targetRole, titleText, bodyText, soundName = "bell.caf") {
+    window.sendBarkPushToRole = function(targetRole, titleText, bodyText, soundName = "sheep.caf") {
       const keysObj = state.barkKeys || {};
       let rawKey = String(keysObj[targetRole] || "").trim();
       if (!rawKey) return; // 未設定 Key 時靜默略過
@@ -10080,7 +10080,7 @@
         a.href = URL.createObjectURL(blob);
         a.download = 'sheep.wav';
         a.click();
-        alert('🐑 已下載 sheep.wav！\n請喺 iPhone「檔案」App 將佢改名為 bell.caf 並分享匯入去 Bark App「鈴聲」頁面，通知就會響羊叫聲喇！');
+        alert('🐑 已下載 sheep.wav！\n請喺 iPhone「檔案」App 將佢改名為 sheep.caf 並分享匯入去 Bark App「鈴聲」頁面，通知就會響羊叫聲喇！');
       } catch (e) {
         alert('匯出羊叫聲失敗：' + e.message);
       }
@@ -10136,7 +10136,7 @@
         targetRole,
         "羊仔大王煮飯仔 🔔",
         randomMessage,
-        "bell.caf"
+        "sheep.caf"
       );
 
       // 優先使用專屬點餐雲端合併通道（先讀雲端最新 orders 再合併寫入，防止隔太耐喚醒時被舊快取食咗第一次點餐！）
@@ -10183,7 +10183,7 @@
         targetOrder.toRole,
         "羊仔大王煮飯仔 💭",
         `Um...${ordererName}取消咗點餐, 可能佢想食其他喎🤓(或者佢手殘點錯餐🤪)`,
-        "bell.caf"
+        "sheep.caf"
       );
 
       state.orders = (state.orders || []).filter(o => o.id !== orderId);
@@ -10234,7 +10234,7 @@
           targetOrder.fromRole,
           "羊仔大王煮飯仔 😋",
           `咦！${constreceiverName}都想食${targetOrder.dishName}喎！！！✌🏻✌🏻✌🏻🤩`,
-          "bell.caf"
+          "sheep.caf"
         );
       }
 
@@ -10437,7 +10437,7 @@
         alert("請先喺上面輸入框填好你嘅 Bark Key 先測試呀！🐑");
         return;
       }
-      window.sendBarkPushToRole(myRole, "羊仔大王煮飯仔 🐑👑", "鎖屏通知測試成功！✌🏻😆", "bell.caf");
+      window.sendBarkPushToRole(myRole, "羊仔大王煮飯仔 🐑👑", "鎖屏通知測試成功！✌🏻😆", "sheep.caf");
       alert("🔔 已發送測試推播俾你自己部機！請即刻鎖屏或者睇下頂部橫幅～");
     };
 
