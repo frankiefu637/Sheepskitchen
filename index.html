@@ -3126,7 +3126,7 @@
     <div class="auth-card">
       <div style="font-size: 2.8rem;">🐑👑🩵</div>
       <div style="font-size: 1.22rem; font-weight: 900; color: var(--text-dark);">
-        羊仔大王煮飯仔・專屬秘密基地
+        羊仔大王煮飯仔秘密小天地🏖️
       </div>
       <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">
         請揀選你嘅身份並輸入密碼（首次登入後會自動記住！）
@@ -3149,14 +3149,14 @@
         id="authPasswordInput"
         class="text-field"
         style="text-align: center; font-size: 1rem; letter-spacing: 2px;"
-        placeholder="🔑 請輸入專屬密碼..."
+        placeholder="🔑 密碼打喺呢度..."
         onkeydown="if(event.key==='Enter') submitFirebaseLogin()"
       />
 
       <div id="authErrorMsg" style="font-size: 0.76rem; color: var(--danger-red); font-weight: 800; min-height: 1.1em;"></div>
 
       <button type="button" id="authLoginBtn" class="submit-full-btn" onclick="submitFirebaseLogin()">
-        🔓 進入煮飯仔基地！
+        🔓 進入煮飯仔小天地！
       </button>
     </div>
   </div>
@@ -3591,11 +3591,11 @@
         <!-- 2B. 📲 Bark 鎖屏點餐通知 Key（安全儲存於 Firebase，不暴露於 HTML） -->
         <div class="settings-section-card">
           <div class="settings-section-title">
-            <span>📲 鎖屏點餐通知 (Bark Key)</span>
+            <span>📲 點餐通知</span>
             <button type="button" class="reset-filter-link" onclick="exportSheepSoundWav()">🔊 下載羊叫鈴聲</button>
           </div>
           <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700; line-height: 1.4;">
-            Key 只會加密儲存喺你哋專屬嘅 Firebase 雲端，唔會寫落 HTML 原始碼：
+            Bark Key:
           </div>
           <div style="display: flex; flex-direction: column; gap: 6px;">
             <input
@@ -3626,7 +3626,7 @@
         <!-- 3. 🗑️ 回收桶（存放被刪除嘅菜式 & Tags 30日） -->
         <div class="settings-section-card">
           <div class="settings-section-title">
-            <span>🗑️ 回收桶（30 日後自動清除）</span>
+            <span>🗑️ 回收桶</span>
             <button type="button" class="reset-filter-link" onclick="emptyTrashBin()">清空</button>
           </div>
           <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
@@ -10182,7 +10182,7 @@
       window.sendBarkPushToRole(
         targetOrder.toRole,
         "羊仔大王煮飯仔 💭",
-        `Um...${ordererName}取消咗點餐, 可能佢想食其他喎🤓(或者佢手殘點錯餐🤪)`,
+        `Um...${ordererName}取消咗${dishName}點餐, 可能佢點錯餐🤪`,
         "sheep.caf"
       );
 
@@ -10577,8 +10577,8 @@
       }
       if (pwdInput) {
         pwdInput.placeholder = window.selectedRoleKey === "arb"
-          ? "🔑 請輸入 阿b🩵 嘅專屬密碼..."
-          : "🔑 請輸入 羊仔大王🐑 嘅專屬密碼...";
+          ? "🔑 輸入阿b🩵嘅密碼..."
+          : "🔑 輸入羊仔大王🐑嘅密碼...";
       }
       if (errEl) {
         errEl.textContent = "";
@@ -10661,12 +10661,12 @@
       const password = pwdInput ? pwdInput.value.trim() : "";
 
       if (!password) {
-        errEl.textContent = "請先輸入專屬密碼呀！🐑";
+        errEl.textContent = "要先輸入專屬密碼呀！🐑";
         return;
       }
 
       if (isConfigPlaceholder || !auth) {
-        errEl.textContent = "⚠️ 你仲未喺 HTML 貼上 Firebase 嘅 firebaseConfig (apiKey) 喎！";
+        errEl.textContent = "⚠️ 仲未有apiKey";
         return;
       }
 
@@ -10676,7 +10676,7 @@
       const targetAccount = isArbSelected ? ROLE_ACCOUNTS.arb : ROLE_ACCOUNTS.sheep;
 
       btnEl.disabled = true;
-      btnEl.textContent = "⏳ 正在驗證 " + targetAccount.label + " 密碼...";
+      btnEl.textContent = "⏳ " + targetAccount.label + " 密碼啱唔啱呢...";
       errEl.textContent = "";
 
       try {
@@ -10685,15 +10685,15 @@
       } catch (err) {
         console.error("Firebase Login Error:", err);
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
-          errEl.textContent = "❌ " + targetAccount.label + " (" + targetAccount.email + ") 密碼唔啱，或未喺 Firebase Users 建立此帳號！";
+          errEl.textContent = "❌ " + targetAccount.label + " 密碼唔啱喎！唔通唔記得咗？🥺";
         } else if (err.code === "auth/invalid-api-key") {
-          errEl.textContent = "❌ firebaseConfig 嘅 apiKey 唔正確，請檢查！";
+          errEl.textContent = "❌ apiKey 唔正確，請檢查！";
         } else {
           errEl.textContent = "❌ 登入失敗：" + (err.code || err.message);
         }
       } finally {
         btnEl.disabled = false;
-        btnEl.textContent = "🔓 進入煮飯仔基地！";
+        btnEl.textContent = "🔓 進入煮飯仔小天地！";
       }
     };
 
