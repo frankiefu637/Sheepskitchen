@@ -1077,7 +1077,7 @@
       left: 50%;
       top: 4px;
       transform: translate(-50%, -50%) scale(0);
-      font-size: 38px;
+      font-size: 30px;
       line-height: 1;
       opacity: 0;
       pointer-events: none;
@@ -1236,11 +1236,11 @@
       }
     }
 
-    /* 主頁右邊緣左滑拉出嘅「羊仔大王搣手指」小框（與 ☝🏻 同樣 top: 50% 高度貼邊拉出） */
+    /* 主頁右邊緣左滑拉出嘅「羊仔大王搣手指」小框 */
     .finger-pinch-drawer {
       position: fixed;
       right: 0;
-      top: 50%;
+      top: 40%;
       transform: translate3d(105%, -50%, 0);
       background: linear-gradient(135deg, #FFFDF7 0%, #FFE8CC 100%);
       border: 2.5px solid var(--primary-orange);
@@ -9137,11 +9137,11 @@
       // 3. 停留 40ms 讓 💥 喺指尖清晰爆開後，☝🏻 同 🤏🏻 即刻以 0.16s 極速縮回右邊緣外
       requestAnimationFrame(() => {
         if (pointUpEl) {
-          pointUpEl.style.transition = 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s';
+          pointUpEl.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.06s';
           pointUpEl.style.transform = 'translate(110px, 77px) rotate(35deg)';
         }
         if (pinchEl) {
-          pinchEl.style.transition = 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.04s';
+          pinchEl.style.transition = 'transform 0.23s cubic-bezier(0.22, 1, 0.36, 1) 0.04s';
           pinchEl.style.transform = 'translateX(60px)';
         }
         if (bubbleEl) {
