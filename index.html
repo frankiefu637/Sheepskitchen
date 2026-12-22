@@ -9137,15 +9137,15 @@
       // 3. 停留 40ms 讓 💥 喺指尖清晰爆開後，☝🏻 同 🤏🏻 即刻以 0.16s 極速縮回右邊緣外
       requestAnimationFrame(() => {
         if (pointUpEl) {
-          pointUpEl.style.transition = 'transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) 0.04s';
+          pointUpEl.style.transition = 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s';
           pointUpEl.style.transform = 'translate(110px, 77px) rotate(35deg)';
         }
         if (pinchEl) {
-          pinchEl.style.transition = 'transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0.02s';
+          pinchEl.style.transition = 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.04s';
           pinchEl.style.transform = 'translateX(60px)';
         }
         if (bubbleEl) {
-          bubbleEl.style.transition = 'transform 0.14s ease, opacity 0.14s ease';
+          bubbleEl.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
           bubbleEl.style.transform = 'scale(0.3)';
           bubbleEl.style.opacity = '0';
         }
