@@ -9091,6 +9091,135 @@
       if (bubbleEl) bubbleEl.textContent = String(val);
     };
 
+    // 💥 擊退專用物理鞭擊音效合成器 (triggerWhipCrack)
+    function triggerWhipCrack(ctx, t, opts = {}) {
+      try {
+        const p = Object.assign({
+          gain: 1.06,
+          whooshDur: 0.028,
+          whooshStart: 620,
+          whooshEnd: 5600,
+          whooshQ: 3.6,
+          whooshGain: 0.5,
+          crackFreq: 2850,
+          crackFreqEnd: 1750,
+          crackQ: 1.0,
+          crackDur: 0.032,
+          crackGain: 1.2,
+          bodyStart: 295,
+          bodyEnd: 76,
+          bodyDur: 0.034,
+          bodyGain: 0.42,
+          room: 0.14
+        }, opts);
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(p.gain, t);
+        master.connect(ctx.destination);
+
+        // 1. 揮鞭破風聲 (Whoosh)
+        const whooshSamples = Math.max(1, Math.floor(ctx.sampleRate * (p.whooshDur + 0.02)));
+        const whooshBuf = ctx.createBuffer(1, whooshSamples, ctx.sampleRate);
+        const wData = whooshBuf.getChannelData(0);
+        for (let i = 0; i < whooshSamples; i++) {
+          wData[i] = Math.random() * 2 - 1;
+        }
+        const whooshSrc = ctx.createBufferSource();
+        whooshSrc.buffer = whooshBuf;
+
+        const whooshFilter = ctx.createBiquadFilter();
+        whooshFilter.type = 'bandpass';
+        whooshFilter.Q.setValueAtTime(p.whooshQ, t);
+        whooshFilter.frequency.setValueAtTime(p.whooshStart, t);
+        whooshFilter.frequency.exponentialRampToValueAtTime(p.whooshEnd, t + p.whooshDur);
+
+        const whooshEnv = ctx.createGain();
+        whooshEnv.gain.setValueAtTime(0.001, t);
+        whooshEnv.gain.exponentialRampToValueAtTime(p.whooshGain, t + p.whooshDur * 0.75);
+        whooshEnv.gain.exponentialRampToValueAtTime(0.0001, t + p.whooshDur + 0.008);
+
+        whooshSrc.connect(whooshFilter);
+        whooshFilter.connect(whooshEnv);
+        whooshEnv.connect(master);
+        whooshSrc.start(t);
+        whooshSrc.stop(t + p.whooshDur + 0.01);
+
+        // 2. 音爆脆響 (Crack) + 空間餘韻 (Room)
+        const crackTime = t + p.whooshDur * 0.7;
+        const totalCrackDur = p.crackDur + p.room;
+        const crackSamples = Math.max(1, Math.floor(ctx.sampleRate * totalCrackDur));
+        const crackBuf = ctx.createBuffer(1, crackSamples, ctx.sampleRate);
+        const cData = crackBuf.getChannelData(0);
+        for (let i = 0; i < crackSamples; i++) {
+          cData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * (p.crackDur * 0.65)));
+        }
+        const crackSrc = ctx.createBufferSource();
+        crackSrc.buffer = crackBuf;
+
+        const crackFilter = ctx.createBiquadFilter();
+        crackFilter.type = 'bandpass';
+        crackFilter.Q.setValueAtTime(p.crackQ, crackTime);
+        crackFilter.frequency.setValueAtTime(p.crackFreq, crackTime);
+        crackFilter.frequency.exponentialRampToValueAtTime(p.crackFreqEnd, crackTime + p.crackDur);
+
+        const crackEnv = ctx.createGain();
+        crackEnv.gain.setValueAtTime(0.001, crackTime);
+        crackEnv.gain.linearRampToValueAtTime(p.crackGain, crackTime + 0.002);
+        crackEnv.gain.exponentialRampToValueAtTime(Math.max(0.001, p.room * 0.25), crackTime + p.crackDur);
+        crackEnv.gain.exponentialRampToValueAtTime(0.0001, crackTime + totalCrackDur);
+
+        crackSrc.connect(crackFilter);
+        crackFilter.connect(crackEnv);
+        crackEnv.connect(master);
+        crackSrc.start(crackTime);
+        crackSrc.stop(crackTime + totalCrackDur);
+
+        // 3. 低頻打擊肉感 (Body Punch)
+        const bodyOsc = ctx.createOscillator();
+        bodyOsc.type = 'triangle';
+        bodyOsc.frequency.setValueAtTime(p.bodyStart, crackTime);
+        bodyOsc.frequency.exponentialRampToValueAtTime(p.bodyEnd, crackTime + p.bodyDur);
+
+        const bodyEnv = ctx.createGain();
+        bodyEnv.gain.setValueAtTime(p.bodyGain, crackTime);
+        bodyEnv.gain.exponentialRampToValueAtTime(0.0001, crackTime + p.bodyDur);
+
+        bodyOsc.connect(bodyEnv);
+        bodyEnv.connect(master);
+        bodyOsc.start(crackTime);
+        bodyOsc.stop(crackTime + p.bodyDur + 0.005);
+      } catch (e) {}
+    }
+
+    const peekWhipSoundSpec = {
+      play: (ctx, t) => triggerWhipCrack(ctx, t, {
+        gain: 1.06,
+        whooshDur: 0.028,
+        whooshStart: 620,
+        whooshEnd: 5600,
+        whooshQ: 3.6,
+        whooshGain: 0.5,
+        crackFreq: 2850,
+        crackFreqEnd: 1750,
+        crackQ: 1.0,
+        crackDur: 0.032,
+        crackGain: 1.2,
+        bodyStart: 295,
+        bodyEnd: 76,
+        bodyDur: 0.034,
+        bodyGain: 0.42,
+        room: 0.14
+      })
+    };
+
+    function playPeekBoomWhipSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        peekWhipSoundSpec.play(ctx, ctx.currentTime);
+      } catch (e) {}
+    }
+
     // 提早完結「羊仔大王搣手指」偷瞄動畫：先鎖定當刻位置爆出 💥，再極速縮回右邊緣外
     window.dismissHomePeekAnimation = function() {
       const stage = document.getElementById('peekStage');
@@ -9127,9 +9256,10 @@
         bubbleEl.style.opacity = curOp || '0';
       }
 
-      // 2. 切換為 dismissing 狀態（即刻喺 ☝🏻 原地爆出 💥）
+      // 2. 切換為 dismissing 狀態（即刻喺 ☝🏻 原地爆出 💥 並同步播放鞭擊音效！）
       stage.classList.remove('playing');
       stage.classList.add('dismissing');
+      playPeekBoomWhipSound();
       if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
 
       void stage.offsetWidth; // 強制瀏覽器確認當前鎖定起點
